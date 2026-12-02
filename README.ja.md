@@ -3,7 +3,7 @@
 [English](./README.md)
 
 <p align="center">
-    <img src="./readme/screen.png" width="1010" alt="N-Gon Overlay スクリーン" />
+    <img src="./docs/screen.png" width="1010" alt="N-Gon Overlay スクリーン" />
 </p>
 
 N-Gon(5個以上の頂点から成る面)をオーバーレイ上で強調表示するシンプルな拡張機能。
