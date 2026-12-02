@@ -16,7 +16,7 @@
 
 ### Issue tracker
 
-Issues are tracked in GitHub Issues (Nitecube/nGon-Overlay) via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+Issues are tracked in GitHub Issues (Nitecube/blender-n-gon-overlay) via the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
