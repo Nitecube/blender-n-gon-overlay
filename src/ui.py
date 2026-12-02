@@ -1,8 +1,7 @@
-"""Settings, the overlay popover section and the status bar count."""
+"""Settings and the overlay popover section."""
 
 import bpy
 
-from . import cache, ngon_logic
 from .utils import tag_redraw
 
 
@@ -17,9 +16,9 @@ class NGON_OVERLAY_Settings(bpy.types.PropertyGroup):
     )
     show_count: bpy.props.BoolProperty(
         name="N-Gon Count",
-        description="Show the number of faces with 5 or more vertices in the status bar",
+        description="Show the number of N-Gons in the viewport",
         default=False,
-        update=lambda self, context: tag_redraw(('STATUSBAR',)),
+        update=lambda self, context: tag_redraw(('VIEW_3D',)),
     )
 
 
@@ -38,23 +37,12 @@ class VIEW3D_PT_overlay_ngon(bpy.types.Panel):
         col.prop(settings, "show_count")
 
 
-def draw_statusbar(self, context):
-    scene = context.scene
-    if scene is None or not scene.ngon_overlay.show_count:
-        return
-    objects = ngon_logic.count_target_objects(context.view_layer)
-    text = ngon_logic.format_count([cache.get_count(o.data) for o in objects])
-    self.layout.label(text=f"N-Gons: {text}", translate=False)
-
-
 classes = (NGON_OVERLAY_Settings, VIEW3D_PT_overlay_ngon)
 
 
 def register():
     bpy.types.Scene.ngon_overlay = bpy.props.PointerProperty(type=NGON_OVERLAY_Settings)
-    bpy.types.STATUSBAR_HT_header.append(draw_statusbar)
 
 
 def unregister():
-    bpy.types.STATUSBAR_HT_header.remove(draw_statusbar)
     del bpy.types.Scene.ngon_overlay
