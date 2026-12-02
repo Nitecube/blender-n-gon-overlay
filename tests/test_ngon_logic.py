@@ -124,5 +124,24 @@ class TestCountTargets(_CleanSceneCase):
         self.assertEqual(targets, [a])
 
 
+class TestFormatCount(unittest.TestCase):
+    def test_no_targets_is_dash(self):
+        self.assertEqual(ngon_logic.format_count([]), "-")
+
+    def test_targets_without_ngons_is_zero(self):
+        self.assertEqual(ngon_logic.format_count([0, 0]), "0")
+
+    def test_sum(self):
+        self.assertEqual(ngon_logic.format_count([2, 3]), "5")
+
+
+class TestNothingSelected(_CleanSceneCase):
+    def test_object_mode_nothing_selected_has_no_targets(self):
+        a = _make_object("a", _make_mesh("ma", [5]))
+        a.select_set(False)
+        targets = ngon_logic.count_target_objects(bpy.context.view_layer)
+        self.assertEqual(ngon_logic.format_count([ngon_logic.count_ngons_mesh(o.data) for o in targets]), "-")
+
+
 if __name__ == "__main__":
     unittest.main()

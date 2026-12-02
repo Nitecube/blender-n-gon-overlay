@@ -43,8 +43,8 @@ def draw_statusbar(self, context):
     if scene is None or not scene.ngon_overlay.show_count:
         return
     objects = ngon_logic.count_target_objects(context.view_layer)
-    total = sum(cache.get_count(o.data) for o in objects)
-    self.layout.label(text=f"nGons: {total}", translate=False)
+    text = ngon_logic.format_count([cache.get_count(o.data) for o in objects])
+    self.layout.label(text=f"nGons: {text}", translate=False)
 
 
 classes = (NGON_OVERLAY_Settings, VIEW3D_PT_overlay_ngon)

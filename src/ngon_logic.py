@@ -85,3 +85,14 @@ def count_target_objects(view_layer):
     if editing:
         return editing
     return [o for o in meshes if o.select_get(view_layer=view_layer)]
+
+
+def format_count(counts):
+    """Status bar text for per-object nGon counts.
+
+    No target objects (nothing selected in object mode) is shown as ``-``
+    rather than ``0``.
+    """
+    if not counts:
+        return "-"
+    return str(sum(counts))
