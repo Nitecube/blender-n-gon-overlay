@@ -29,7 +29,7 @@
 
 ### nGon を強調
 
-- 設定はビューポートごとに持つ。実装が困難な場合はシーン単位に変更してよい
+- 設定はシーン単位で持つ（`SpaceView3D` は独自プロパティを持てず、ビューポートを永続的に識別する手段もないため、当初案のビューポート単位から変更）
 - 面を半透明で塗りつぶす（輪郭線なし）
 - 奥行き判定ありで描画する。X-ray 有効時は隠れた面も描画する
 - ビューポートのオーバーレイ全体がオフ（`show_overlays = False`）の場合は描画しない
@@ -77,12 +77,12 @@
 ### ビルド
 
 - `src/` に manifest と `__init__.py` などを直接置く
-- `blender --command extension build --source-dir src --output-dir dist` で zip を生成する
+- `mkdir -p dist && "$BLENDER_EXE" --factory-startup --command extension build --source-dir src --output-dir dist` で zip を生成する（出力先ディレクトリは事前に作成が必要）
 - `dist/` は `.gitignore` に入れる
 
 ### テスト
 
 - nGon の判定と数え方のロジックは描画コードから分離し、bmesh / mesh を受け取る純粋な関数にする
-- そのロジックを `blender -b --python` 上の unittest で自動テストする
+- そのロジックを `"$BLENDER_EXE" -b --factory-startup --python-exit-code 1 --python tests/run_tests.py` で自動テストする（テストは `/tests` に置く）
 - 描画、オーバーレイメニュー、ステータスバーは手動で確認する
 - Blender 実行ファイルのパスは環境変数 `BLENDER_EXE` で指定する

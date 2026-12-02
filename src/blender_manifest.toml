@@ -1,0 +1,19 @@
+schema_version = "1.0.0"
+
+id = "ngon_overlay"
+version = "0.1.0"
+name = "nGon Overlay"
+tagline = "Highlight and count faces with 5 or more vertices"
+maintainer = "Nitecube"
+type = "add-on"
+
+website = "https://github.com/Nitecube/nGon-Overlay"
+
+tags = ["Mesh", "3D View"]
+
+blender_version_min = "4.2.0"
+
+license = ["SPDX:GPL-3.0-or-later"]
+
+[build]
+paths_exclude_pattern = ["__pycache__/", "/.git/", "/*.zip"]

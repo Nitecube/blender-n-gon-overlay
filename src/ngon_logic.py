@@ -1,0 +1,87 @@
+"""Pure nGon detection and counting logic.
+
+This module has no dependency on drawing, UI or add-on state so that it can be
+unit-tested in background Blender (``blender -b``).
+"""
+
+import numpy as np
+
+# A face is an nGon when it has at least this many vertices.
+NGON_MIN_VERTS = 5
+
+
+def _is_ngon_mask(loop_totals):
+    return loop_totals >= NGON_MIN_VERTS
+
+
+def _polygon_loop_totals(mesh):
+    totals = np.empty(len(mesh.polygons), dtype=np.int32)
+    mesh.polygons.foreach_get("loop_total", totals)
+    return totals
+
+
+def count_ngons_mesh(mesh):
+    """Count nGon faces of a mesh in object mode (original data)."""
+    if not mesh.polygons:
+        return 0
+    return int(np.count_nonzero(_is_ngon_mask(_polygon_loop_totals(mesh))))
+
+
+def count_ngons_bmesh(bm):
+    """Count nGon faces of a BMesh. Hidden faces are included."""
+    return sum(1 for f in bm.faces if len(f.verts) >= NGON_MIN_VERTS)
+
+
+def ngon_triangles_mesh(mesh):
+    """Triangulated nGon faces of a mesh as an ``(N * 3, 3)`` float32 array
+    of local-space vertex positions (3 rows per triangle)."""
+    if not mesh.polygons:
+        return np.empty((0, 3), dtype=np.float32)
+
+    mesh.calc_loop_triangles()
+    tri_count = len(mesh.loop_triangles)
+
+    tri_polys = np.empty(tri_count, dtype=np.int32)
+    mesh.loop_triangle_polygons.foreach_get("value", tri_polys)
+
+    mask = _is_ngon_mask(_polygon_loop_totals(mesh))[tri_polys]
+    if not mask.any():
+        return np.empty((0, 3), dtype=np.float32)
+
+    tri_verts = np.empty(tri_count * 3, dtype=np.int32)
+    mesh.loop_triangles.foreach_get("vertices", tri_verts)
+    tri_verts = tri_verts.reshape(-1, 3)[mask].ravel()
+
+    co = np.empty(len(mesh.vertices) * 3, dtype=np.float32)
+    mesh.vertices.foreach_get("co", co)
+    return co.reshape(-1, 3)[tri_verts]
+
+
+def ngon_triangles_bmesh(bm):
+    """Triangulated nGon faces of a BMesh, same layout as
+    :func:`ngon_triangles_mesh`. Hidden faces are excluded."""
+    coords = []
+    append = coords.append
+    for tri in bm.calc_loop_triangles():
+        face = tri[0].face
+        if face.hide or len(face.verts) < NGON_MIN_VERTS:
+            continue
+        for loop in tri:
+            append(loop.vert.co[:])
+    if not coords:
+        return np.empty((0, 3), dtype=np.float32)
+    return np.asarray(coords, dtype=np.float32)
+
+
+def count_target_objects(view_layer):
+    """Objects whose nGons are counted, following Blender's statistics rules.
+
+    - If any mesh is in edit mode: the meshes being edited.
+    - Otherwise: the selected mesh objects. Linked duplicates are listed once
+      per object (so they are counted once per object).
+    """
+    meshes = [o for o in view_layer.objects if o.type == 'MESH']
+    editing = [o for o in meshes if o.mode == 'EDIT']
+    if editing:
+        return editing
+    return [o for o in meshes if o.select_get(view_layer=view_layer)]
