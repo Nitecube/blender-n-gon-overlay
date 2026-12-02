@@ -11,15 +11,13 @@ def _on_depsgraph_update(scene, depsgraph):
     # Selection / visibility changes affect the count: always refresh it.
     cache.bump()
     for update in depsgraph.updates:
+        # Only Mesh ID updates mean the original mesh may have changed. Object
+        # geometry updates (armature deform while posing, modifier changes...)
+        # only affect the evaluated mesh, which is not used for N-Gons.
         id_eval = update.id
-        if isinstance(id_eval, bpy.types.Object):
-            if id_eval.type != 'MESH':
-                continue
-            mesh = id_eval.original.data
-        elif isinstance(id_eval, bpy.types.Mesh):
-            mesh = id_eval.original
-        else:
+        if not isinstance(id_eval, bpy.types.Mesh):
             continue
+        mesh = id_eval.original
 
         # In edit mode, hide/reveal may not be flagged as a geometry update.
         if update.is_updated_geometry or mesh.is_editmode:
