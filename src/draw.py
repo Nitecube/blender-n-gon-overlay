@@ -1,4 +1,4 @@
-"""Viewport drawing of the nGon highlight."""
+"""Viewport drawing of the N-Gon highlight."""
 
 import bpy
 import gpu

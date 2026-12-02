@@ -1,4 +1,4 @@
-"""Pure nGon detection and counting logic.
+"""Pure N-Gon detection and counting logic.
 
 This module has no dependency on drawing, UI or add-on state so that it can be
 unit-tested in background Blender (``blender -b``).
@@ -6,7 +6,7 @@ unit-tested in background Blender (``blender -b``).
 
 import numpy as np
 
-# A face is an nGon when it has at least this many vertices.
+# A face is an N-Gon when it has at least this many vertices.
 NGON_MIN_VERTS = 5
 
 
@@ -21,19 +21,19 @@ def _polygon_loop_totals(mesh):
 
 
 def count_ngons_mesh(mesh):
-    """Count nGon faces of a mesh in object mode (original data)."""
+    """Count N-Gon faces of a mesh in object mode (original data)."""
     if not mesh.polygons:
         return 0
     return int(np.count_nonzero(_is_ngon_mask(_polygon_loop_totals(mesh))))
 
 
 def count_ngons_bmesh(bm):
-    """Count nGon faces of a BMesh. Hidden faces are included."""
+    """Count N-Gon faces of a BMesh. Hidden faces are included."""
     return sum(1 for f in bm.faces if len(f.verts) >= NGON_MIN_VERTS)
 
 
 def ngon_triangles_mesh(mesh):
-    """Triangulated nGon faces of a mesh as an ``(N * 3, 3)`` float32 array
+    """Triangulated N-Gon faces of a mesh as an ``(N * 3, 3)`` float32 array
     of local-space vertex positions (3 rows per triangle)."""
     if not mesh.polygons:
         return np.empty((0, 3), dtype=np.float32)
@@ -58,7 +58,7 @@ def ngon_triangles_mesh(mesh):
 
 
 def ngon_triangles_bmesh(bm):
-    """Triangulated nGon faces of a BMesh, same layout as
+    """Triangulated N-Gon faces of a BMesh, same layout as
     :func:`ngon_triangles_mesh`. Hidden faces are excluded."""
     coords = []
     append = coords.append
@@ -74,7 +74,7 @@ def ngon_triangles_bmesh(bm):
 
 
 def count_target_objects(view_layer):
-    """Objects whose nGons are counted, following Blender's statistics rules.
+    """Objects whose N-Gons are counted, following Blender's statistics rules.
 
     - If any mesh is in edit mode: the meshes being edited.
     - Otherwise: the selected mesh objects. Linked duplicates are listed once
@@ -88,7 +88,7 @@ def count_target_objects(view_layer):
 
 
 def format_count(counts):
-    """Status bar text for per-object nGon counts.
+    """Status bar text for per-object N-Gon counts.
 
     No target objects (nothing selected in object mode) is shown as ``-``
     rather than ``0``.

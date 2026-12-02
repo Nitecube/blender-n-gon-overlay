@@ -1,4 +1,4 @@
-"""Per-mesh caches of nGon triangles (GPU batches) and counts.
+"""Per-mesh caches of N-Gon triangles (GPU batches) and counts.
 
 Entries are keyed by the mesh ``session_uid`` and the edit-mode flag, and are
 invalidated from the depsgraph update handler.
@@ -29,7 +29,7 @@ def clear():
 
 
 def get_batch(mesh, shader):
-    """GPU batch of the mesh's nGon triangles, or ``None`` if it has none."""
+    """GPU batch of the mesh's N-Gon triangles, or ``None`` if it has none."""
     key = _key(mesh)
     if key in _batches:
         return _batches[key]
