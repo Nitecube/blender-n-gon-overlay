@@ -1,7 +1,7 @@
 import bpy
 
 
-def tag_redraw(area_types=('VIEW_3D', 'STATUSBAR')):
+def tag_redraw(area_types=('VIEW_3D',)):
     wm = bpy.context.window_manager
     if wm is None:
         return

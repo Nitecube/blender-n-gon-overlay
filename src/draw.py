@@ -3,7 +3,7 @@
 import bpy
 import gpu
 
-from . import cache
+from . import cache, ngon_logic
 from .preferences import get_preferences
 
 # Pull the highlight slightly toward the viewer (in NDC) so that it does not
@@ -49,11 +49,7 @@ def _draw():
     if not settings.show_highlight or not space.overlay.show_overlays:
         return
 
-    view_layer = context.view_layer
-    objects = [
-        o for o in view_layer.objects
-        if o.type == 'MESH' and o.visible_get(view_layer=view_layer, viewport=space)
-    ]
+    objects = ngon_logic.visible_mesh_objects(context.view_layer, space)
     if not objects:
         return
 

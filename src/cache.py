@@ -10,13 +10,23 @@ from . import ngon_logic
 
 _batches = {}
 _counts = {}
+# Per-viewport count text, valid while the generation is unchanged.
+_count_texts = {}
+_generation = 0
 
 
 def _key(mesh):
     return (mesh.session_uid, mesh.is_editmode)
 
 
+def bump():
+    """Mark derived per-viewport values (count texts) as stale."""
+    global _generation
+    _generation += 1
+
+
 def invalidate(mesh):
+    bump()
     uid = mesh.session_uid
     for store in (_batches, _counts):
         for key in [k for k in store if k[0] == uid]:
@@ -24,8 +34,10 @@ def invalidate(mesh):
 
 
 def clear():
+    bump()
     _batches.clear()
     _counts.clear()
+    _count_texts.clear()
 
 
 def get_batch(mesh, shader):
@@ -56,3 +68,20 @@ def get_count(mesh):
             count = ngon_logic.count_ngons_mesh(mesh)
         _counts[key] = count
     return count
+
+
+def get_count_text(view_layer, space):
+    """Count text for a viewport, recomputed only after a depsgraph update."""
+    key = (space.as_pointer(), space.local_view is not None)
+    cached = _count_texts.get(key)
+    if cached is not None and cached[0] == _generation:
+        return cached[1]
+
+    targets = ngon_logic.count_target_objects(view_layer)
+    visible = ngon_logic.visible_mesh_objects(view_layer, space)
+    text = ngon_logic.format_count(
+        [get_count(o.data) for o in targets],
+        sum(get_count(o.data) for o in visible),
+    )
+    _count_texts[key] = (_generation, text)
+    return text

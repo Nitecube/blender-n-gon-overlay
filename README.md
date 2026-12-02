@@ -35,10 +35,13 @@ The highlight color can be changed with **Highlight Color** in the add-on prefer
 
 ### N-Gon Count
 
-When enabled, the number of N-Gon faces in the currently selected objects is shown in the status bar.
+When enabled, the viewport shows the number of N-Gon faces in the currently selected objects and in all objects visible in the viewport, e.g. `N-Gons: 3 / 120`.
+The position can be changed with **N-Gon Count Position** (Top Left / Bottom Left) and **N-Gon Count Offset** in the add-on preferences.
 
 - In Edit Mode, the count covers the meshes being edited.
-- If nothing is selected in Object Mode, `-` is shown.
+- If nothing is selected in Object Mode, only the count for all visible objects is shown (e.g. `N-Gons: 120`).
+- In Local View, only objects in the local view are counted.
+- Hiding the viewport overlays also hides the count.
 - Faces hidden in Edit Mode are included in the count.
 - Objects sharing a mesh (linked duplicates) are counted once per object.
 

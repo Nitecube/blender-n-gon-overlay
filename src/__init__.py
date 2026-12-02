@@ -1,6 +1,6 @@
 import bpy
 
-from . import draw, handlers, preferences, translations, ui
+from . import count_text, draw, handlers, preferences, translations, ui
 
 _classes = (*preferences.classes, *ui.classes)
 
@@ -11,11 +11,13 @@ def register():
     ui.register()
     handlers.register()
     draw.register()
+    count_text.register()
     bpy.app.translations.register(__package__, translations.translations_dict)
 
 
 def unregister():
     bpy.app.translations.unregister(__package__)
+    count_text.unregister()
     draw.unregister()
     handlers.unregister()
     ui.unregister()

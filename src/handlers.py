@@ -4,12 +4,12 @@ import bpy
 from bpy.app.handlers import persistent
 
 from . import cache
-from .utils import tag_redraw
 
 
 @persistent
 def _on_depsgraph_update(scene, depsgraph):
-    changed = False
+    # Selection / visibility changes affect the count: always refresh it.
+    cache.bump()
     for update in depsgraph.updates:
         id_eval = update.id
         if isinstance(id_eval, bpy.types.Object):
@@ -19,17 +19,11 @@ def _on_depsgraph_update(scene, depsgraph):
         elif isinstance(id_eval, bpy.types.Mesh):
             mesh = id_eval.original
         else:
-            # Selection changes come in as scene updates: refresh the count.
-            changed = True
             continue
 
         # In edit mode, hide/reveal may not be flagged as a geometry update.
         if update.is_updated_geometry or mesh.is_editmode:
             cache.invalidate(mesh)
-            changed = True
-
-    if changed:
-        tag_redraw(('STATUSBAR',))
 
 
 @persistent

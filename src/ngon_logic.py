@@ -73,8 +73,18 @@ def ngon_triangles_bmesh(bm):
     return np.asarray(coords, dtype=np.float32)
 
 
+def visible_mesh_objects(view_layer, viewport=None):
+    """Mesh objects visible in the view layer. With ``viewport`` (a
+    ``SpaceView3D``), local view is taken into account as well."""
+    return [
+        o for o in view_layer.objects
+        if o.type == 'MESH' and o.visible_get(view_layer=view_layer, viewport=viewport)
+    ]
+
+
 def count_target_objects(view_layer):
-    """Objects whose N-Gons are counted, following Blender's statistics rules.
+    """Objects whose N-Gons are counted as the "selected" part of the count,
+    following Blender's statistics rules.
 
     - If any mesh is in edit mode: the meshes being edited.
     - Otherwise: the selected mesh objects. Linked duplicates are listed once
@@ -87,12 +97,12 @@ def count_target_objects(view_layer):
     return [o for o in meshes if o.select_get(view_layer=view_layer)]
 
 
-def format_count(counts):
-    """Status bar text for per-object N-Gon counts.
+def format_count(target_counts, total):
+    """Text for the count display: ``"<targets> / <total>"``.
 
-    No target objects (nothing selected in object mode) is shown as ``-``
-    rather than ``0``.
+    With no target objects (nothing selected in object mode) only the total is
+    shown.
     """
-    if not counts:
-        return "-"
-    return str(sum(counts))
+    if not target_counts:
+        return str(total)
+    return f"{sum(target_counts)} / {total}"

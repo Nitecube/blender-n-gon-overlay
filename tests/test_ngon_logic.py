@@ -125,22 +125,51 @@ class TestCountTargets(_CleanSceneCase):
 
 
 class TestFormatCount(unittest.TestCase):
-    def test_no_targets_is_dash(self):
-        self.assertEqual(ngon_logic.format_count([]), "-")
+    def test_no_targets_shows_total_only(self):
+        self.assertEqual(ngon_logic.format_count([], 120), "120")
 
-    def test_targets_without_ngons_is_zero(self):
-        self.assertEqual(ngon_logic.format_count([0, 0]), "0")
+    def test_targets_and_total(self):
+        self.assertEqual(ngon_logic.format_count([2, 1], 120), "3 / 120")
 
-    def test_sum(self):
-        self.assertEqual(ngon_logic.format_count([2, 3]), "5")
+    def test_targets_without_ngons(self):
+        self.assertEqual(ngon_logic.format_count([0], 5), "0 / 5")
 
 
-class TestNothingSelected(_CleanSceneCase):
-    def test_object_mode_nothing_selected_has_no_targets(self):
+class TestVisibleObjects(_CleanSceneCase):
+    def test_hidden_and_non_mesh_objects_are_excluded(self):
+        a = _make_object("a", _make_mesh("ma", [5]))
+        b = _make_object("b", _make_mesh("mb", [5]))
+        b.hide_set(True)
+        empty = bpy.data.objects.new("empty", None)
+        bpy.context.scene.collection.objects.link(empty)
+        self.assertEqual(ngon_logic.visible_mesh_objects(bpy.context.view_layer), [a])
+
+    def test_count_text_example(self):
+        # Selected: a (1 N-Gon). Visible: a, b (1 + 2 N-Gons).
+        a = _make_object("a", _make_mesh("ma", [5, 4]))
+        b = _make_object("b", _make_mesh("mb", [6, 7]))
+        a.select_set(True)
+        b.select_set(False)
+        vl = bpy.context.view_layer
+        targets = ngon_logic.count_target_objects(vl)
+        visible = ngon_logic.visible_mesh_objects(vl)
+        text = ngon_logic.format_count(
+            [ngon_logic.count_ngons_mesh(o.data) for o in targets],
+            sum(ngon_logic.count_ngons_mesh(o.data) for o in visible),
+        )
+        self.assertEqual(text, "1 / 3")
+
+    def test_nothing_selected_shows_total_only(self):
         a = _make_object("a", _make_mesh("ma", [5]))
         a.select_set(False)
-        targets = ngon_logic.count_target_objects(bpy.context.view_layer)
-        self.assertEqual(ngon_logic.format_count([ngon_logic.count_ngons_mesh(o.data) for o in targets]), "-")
+        vl = bpy.context.view_layer
+        targets = ngon_logic.count_target_objects(vl)
+        visible = ngon_logic.visible_mesh_objects(vl)
+        text = ngon_logic.format_count(
+            [ngon_logic.count_ngons_mesh(o.data) for o in targets],
+            sum(ngon_logic.count_ngons_mesh(o.data) for o in visible),
+        )
+        self.assertEqual(text, "1")
 
 
 if __name__ == "__main__":
