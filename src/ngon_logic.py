@@ -5,6 +5,7 @@ unit-tested in background Blender (``blender -b``).
 """
 
 import numpy as np
+from mathutils.geometry import tessellate_polygon
 
 # A face is an N-Gon when it has at least this many vertices.
 NGON_MIN_VERTS = 5
@@ -60,14 +61,17 @@ def ngon_triangles_mesh(mesh):
 def ngon_triangles_bmesh(bm):
     """Triangulated N-Gon faces of a BMesh, same layout as
     :func:`ngon_triangles_mesh`. Hidden faces are excluded."""
+    # Only N-Gon faces are tessellated, instead of building Python tuples for
+    # every loop triangle of the mesh.
     coords = []
-    append = coords.append
-    for tri in bm.calc_loop_triangles():
-        face = tri[0].face
-        if face.hide or len(face.verts) < NGON_MIN_VERTS:
+    extend = coords.extend
+    for face in bm.faces:
+        verts = face.verts
+        if len(verts) < NGON_MIN_VERTS or face.hide:
             continue
-        for loop in tri:
-            append(loop.vert.co[:])
+        cos = [v.co for v in verts]
+        for tri in tessellate_polygon((cos,)):
+            extend(cos[i][:] for i in tri)
     if not coords:
         return np.empty((0, 3), dtype=np.float32)
     return np.asarray(coords, dtype=np.float32)

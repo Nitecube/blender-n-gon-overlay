@@ -7,7 +7,7 @@ tagline = "Highlight and count faces with 5 or more vertices"
 maintainer = "Nitecube"
 type = "add-on"
 
-website = "https://github.com/Nitecube/nGon-Overlay"
+website = "https://github.com/Nitecube/blender-n-gon-overlay"
 
 tags = ["Mesh", "3D View"]
 

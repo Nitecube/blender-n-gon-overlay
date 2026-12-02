@@ -88,6 +88,25 @@ class TestBMesh(_CleanSceneCase):
         coords = ngon_logic.ngon_triangles_bmesh(bm)
         self.assertEqual(coords.shape, (4 * 3, 3))
 
+    def test_concave_ngon_is_triangulated_without_overlap(self):
+        # L-shaped hexagon (area 3). A naive fan would cover a wrong area.
+        mesh = bpy.data.meshes.new("l")
+        mesh.from_pydata(
+            [(0, 0, 0), (2, 0, 0), (2, 1, 0), (1, 1, 0), (1, 2, 0), (0, 2, 0)],
+            [], [[0, 1, 2, 3, 4, 5]],
+        )
+        obj = _make_object("o", mesh)
+        bpy.context.view_layer.objects.active = obj
+        bpy.ops.object.mode_set(mode='EDIT')
+        coords = ngon_logic.ngon_triangles_bmesh(bmesh.from_edit_mesh(mesh))
+        self.assertEqual(coords.shape, (4 * 3, 3))
+        tris = coords.reshape(-1, 3, 3)
+        area = sum(
+            abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2
+            for a, b, c in tris
+        )
+        self.assertAlmostEqual(area, 3.0, places=5)
+
     def test_triangles_exclude_tris_and_quads(self):
         bm = self._edit_bmesh([3, 4, 5])
         self.assertEqual(ngon_logic.ngon_triangles_bmesh(bm).shape, (3 * 3, 3))
