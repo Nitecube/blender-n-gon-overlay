@@ -6,8 +6,10 @@ import gpu
 from . import cache, ngon_logic
 from .preferences import get_preferences
 
-# Pull the highlight slightly toward the viewer (in NDC) so that it does not
-# z-fight with the mesh surface drawn by Blender.
+# Pull the highlight slightly toward the viewer so that it does not z-fight
+# with the mesh surface drawn by Blender. Subtracted in clip space (not scaled
+# by w), so in perspective the offset stays proportional to the view distance
+# instead of growing with its square.
 _DEPTH_OFFSET = 2e-5
 
 _shader = None
@@ -26,7 +28,7 @@ def _get_shader():
         info.vertex_source(
             "void main() {\n"
             "  gl_Position = mvp * vec4(pos, 1.0);\n"
-            "  gl_Position.z -= depthOffset * gl_Position.w;\n"
+            "  gl_Position.z -= depthOffset;\n"
             "}\n"
         )
         info.fragment_source("void main() { fragColor = color; }\n")

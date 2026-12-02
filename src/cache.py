@@ -72,7 +72,8 @@ def get_count(mesh):
 
 def get_count_text(view_layer, space):
     """Count text for a viewport, recomputed only after a depsgraph update."""
-    key = (space.as_pointer(), space.local_view is not None)
+    # View layer switches do not trigger a depsgraph update: key on it too.
+    key = (space.as_pointer(), space.local_view is not None, view_layer.as_pointer())
     cached = _count_texts.get(key)
     if cached is not None and cached[0] == _generation:
         return cached[1]

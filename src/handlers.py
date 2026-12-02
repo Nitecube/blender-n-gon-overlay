@@ -11,17 +11,21 @@ def _on_depsgraph_update(scene, depsgraph):
     # Selection / visibility changes affect the count: always refresh it.
     cache.bump()
     for update in depsgraph.updates:
-        # Only Mesh ID updates mean the original mesh may have changed. Object
-        # geometry updates (armature deform while posing, modifier changes...)
-        # only affect the evaluated mesh, which is not used for N-Gons.
         id_eval = update.id
-        if not isinstance(id_eval, bpy.types.Mesh):
-            continue
-        mesh = id_eval.original
-
-        # In edit mode, hide/reveal may not be flagged as a geometry update.
-        if update.is_updated_geometry or mesh.is_editmode:
-            cache.invalidate(mesh)
+        if isinstance(id_eval, bpy.types.Mesh):
+            # The original mesh may have changed. Selection-only updates (also
+            # in edit mode) are not flagged as geometry and keep the cache;
+            # hide / reveal in edit mode are flagged as geometry.
+            if update.is_updated_geometry:
+                cache.invalidate(id_eval.original)
+        elif isinstance(id_eval, bpy.types.Object):
+            # Object-only updates normally come from evaluated-mesh changes
+            # (armature deform while posing, modifier changes...), which are
+            # not used for N-Gons. Sculpt mode is the exception: it writes the
+            # original mesh positions but only tags the object.
+            obj = id_eval.original
+            if obj.type == 'MESH' and obj.mode == 'SCULPT':
+                cache.invalidate(obj.data)
 
 
 @persistent
