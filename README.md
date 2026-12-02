@@ -44,7 +44,10 @@ When enabled, the number of N-Gon faces in the currently selected objects is sho
 
 ## Tips
 
-**There is no feature to select N-Gon faces, but in Edit Mode you can select all N-Gons at once with "Select → Select All by Trait → Faces by Sides", setting the type to "Greater Than" 4.**
+**There is no feature to select N-Gon faces, but in Edit Mode you can select all N-Gons at once with "Select → Select All by Trait → Faces by Sides" using the following settings.**
+
+- Number of Vertices: 4
+- Type: Greater Than
 
 ## Development
 
