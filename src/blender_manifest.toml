@@ -1,6 +1,6 @@
 schema_version = "1.0.0"
 
-id = "ngon_overlay"
+id = "simple_ngon_overlay"
 version = "0.1.0"
 name = "Simple N-Gon Overlay"
 tagline = "Highlight and count faces with 5 or more vertices"
