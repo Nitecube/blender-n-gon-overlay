@@ -1,9 +1,9 @@
-# N-Gon Overlay
+# Simple N-Gon Overlay
 
 [日本語](./README.ja.md)
 
 <p align="center">
-    <img src="./docs/screen.png" width="1010" alt="N-Gon Overlay screenshot" />
+    <img src="./docs/screen.png" width="1010" alt="Simple N-Gon Overlay screenshot" />
 </p>
 
 A simple extension that highlights N-Gons (faces with 5 or more vertices) in the viewport overlay.

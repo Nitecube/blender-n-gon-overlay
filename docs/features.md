@@ -74,7 +74,7 @@
 ### manifest
 
 - id: `ngon_overlay`
-- name: `N-Gon Overlay`
+- name: `Simple N-Gon Overlay`
 - version: `0.1.0`
 - maintainer: `Nitecube`
 - tags: `["Mesh", "3D View"]`
