@@ -14,7 +14,7 @@ A simple extension that highlights N-Gons (faces with 5 or more vertices) in the
 
 ## Installation
 
-1. Download `ngon_overlay-x.y.z.zip` from the releases.
+1. Download `simple_ngon_overlay-x.y.z.zip` from the releases.
 2. Drag and drop the zip into the Blender viewport, or select it via **Preferences → Get Extensions → Install from Disk**.
 
 ## Usage
@@ -47,7 +47,7 @@ The position can be changed with **N-Gon Count Position** (Top Left / Bottom Lef
 
 ## Tips
 
-**There is no feature to select N-Gon faces, but in Edit Mode you can select all N-Gons at once with "Select → Select All by Trait → Faces by Sides" using the following settings.**
+**This extension has no feature to select N-Gon faces, but Blender already provides one: in Edit Mode, use "Select → Select All by Trait → Faces by Sides" with the following settings to select all N-Gons at once.**
 
 - Number of Vertices: 4
 - Type: Greater Than

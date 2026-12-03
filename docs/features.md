@@ -73,7 +73,7 @@
 
 ### manifest
 
-- id: `ngon_overlay`
+- id: `simple_ngon_overlay`
 - name: `Simple N-Gon Overlay`
 - version: `0.1.0`
 - maintainer: `Nitecube`
